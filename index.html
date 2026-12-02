@@ -876,20 +876,62 @@ async function playVideo(f){
 }
 
 /* ---------- Bilder: Galerie & Ansicht ---------- */
-const imgCache = new Map(); let imgGen = 0, imgSeq = 0, galIO = null;
+const imgCache = new Map(), thumbCache = new Map(); let imgGen = 0, imgSeq = 0, galIO = null;
+const THUMB_MAX = 60, THUMB_PX = 320;
 const imgKey = f => f.path + '|' + (f.sha || '');
-function dropImg(path){ for (const [k, v] of imgCache) if (k.startsWith(path + '|')){ URL.revokeObjectURL(v.url); imgCache.delete(k); } }
+const revokeAll = m => { m.forEach(v => URL.revokeObjectURL(v.url)); m.clear(); };
+function dropImg(path){ for (const m of [imgCache, thumbCache]) for (const [k, v] of m) if (k.startsWith(path + '|')){ URL.revokeObjectURL(v.url); m.delete(k); } }
 function leaveImages(){
   imgGen++; imgSeq++; if (galIO){ galIO.disconnect(); galIO = null; }
-  imgCache.forEach(v => URL.revokeObjectURL(v.url)); imgCache.clear();
+  revokeAll(imgCache); revokeAll(thumbCache);
 }
+/* Originale: nur aktuelles (+ nächstes) Bild behalten */
+function keepOrig(keys){ for (const [k, v] of imgCache) if (!keys.includes(k)){ URL.revokeObjectURL(v.url); imgCache.delete(k); } }
+const fixSvg = (f, blob) => /\.svg$/i.test(f.path) && blob.type !== 'image/svg+xml' ? new Blob([blob], { type: 'image/svg+xml' }) : blob;
 async function imgUrl(f){
   const k = imgKey(f); if (imgCache.has(k)) return imgCache.get(k);
   const g = imgGen; let blob = await readFile(f);
   if (g !== imgGen) return null;
   if (imgCache.has(k)) return imgCache.get(k);
-  if (/\.svg$/i.test(f.path) && blob.type !== 'image/svg+xml') blob = new Blob([blob], { type: 'image/svg+xml' });
+  blob = fixSvg(f, blob);
   const v = { url: URL.createObjectURL(blob), size: blob.size }; imgCache.set(k, v); return v;
+}
+async function makeThumb(blob){
+  let src, w, h;
+  if (window.createImageBitmap){ try { src = await createImageBitmap(blob); w = src.width; h = src.height; } catch(e){ src = null; } }
+  if (!src){
+    const u = URL.createObjectURL(blob);
+    try {
+      src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('Bild nicht lesbar')); im.src = u; });
+      w = src.naturalWidth; h = src.naturalHeight;
+    } finally { URL.revokeObjectURL(u); }
+  }
+  if (!w || !h){ if (src.close) src.close(); throw new Error('Bild nicht lesbar'); }
+  const sc = Math.min(1, THUMB_PX / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  const tb = (t, q) => new Promise(ok => c.toBlob(ok, t, q));
+  let out = await tb('image/webp', 0.8);
+  if (!out || out.type !== 'image/webp') out = await tb('image/jpeg', 0.8);
+  c.width = c.height = 0;
+  if (!out) throw new Error('Vorschau fehlgeschlagen');
+  return out;
+}
+async function thumbUrl(f){
+  const k = imgKey(f), hit = thumbCache.get(k);
+  if (hit){ thumbCache.delete(k); thumbCache.set(k, hit); return hit; }
+  const g = imgGen; let blob = await readFile(f);
+  if (g !== imgGen) return null;
+  const size = blob.size; let out;
+  if (/\.(svg|gif|ico)$/i.test(f.path)) out = fixSvg(f, blob);
+  else { try { out = await makeThumb(blob); } catch(e){ out = blob; } }
+  blob = null;
+  if (g !== imgGen) return null;
+  if (thumbCache.has(k)) return thumbCache.get(k);
+  const v = { url: URL.createObjectURL(out), size }; thumbCache.set(k, v);
+  while (thumbCache.size > THUMB_MAX){ const [ok, ov] = thumbCache.entries().next().value; URL.revokeObjectURL(ov.url); thumbCache.delete(ok); }
+  return v;
 }
 function showGallery(){
   if (galIO){ galIO.disconnect(); galIO = null; }
@@ -908,7 +950,7 @@ function showGallery(){
   if (!list.length) return;
   const load1 = async (btn, f) => {
     try {
-      const v = await imgUrl(f); if (!v) return;
+      const v = await thumbUrl(f); if (!v) return;
       btn.querySelector('img').src = v.url;
       if (f.size == null) btn.querySelector('.ad-sz').textContent = fmtSize(v.size);
     } catch(err){ btn.querySelector('.ad-sz').textContent = 'Fehler'; }
@@ -954,8 +996,27 @@ async function showImage(f){
     const file = e.target.files[0]; e.target.value = ''; if (!file) return;
     if (!IMG.test(file.name) && !/^image\//.test(file.type)){ toast('Bitte eine Bilddatei wählen.', 'err'); return; }
     if (mode === 'gh' && file.size > 50 * 1024 * 1024){ toast(file.name + ' ist größer als 50 MB.', 'err'); return; }
-    progress(f.path, null);
+    const ext = n => { const m = /\.([^./]+)$/.exec(n); const x = m ? m[1].toLowerCase() : ''; return x === 'jpeg' ? 'jpg' : x; };
+    const oldE = ext(f.path), newE = ext(file.name), rawE = (/\.([^./]+)$/.exec(file.name) || [])[1];
+    let np = f.path, change = false;
+    if (newE && newE !== oldE){
+      const nm = f.path.split('/').pop().replace(/\.[^.]+$/, '');
+      np = f.path.replace(/\.[^./]+$/, '.' + rawE.toLowerCase());
+      if (confirm('Neue Datei ist .' + newE + ', die alte .' + oldE + '. Als ' + nm + '.' + rawE.toLowerCase() + ' speichern und ' + f.path + ' löschen?')) change = true;
+      else { np = f.path; if (!confirm('Trotzdem unter altem Namen speichern?')) return; }
+    }
+    progress(np, null);
     try {
+      if (change){
+        const ex = tree.find(x => x.path === np);
+        await writeFile(np, file, ex ? ex.sha : undefined, p => progress(np, p));
+        try { await removeFile(f); }
+        catch(err){ $('#prog').hidden = true; dropImg(f.path); await load(); toast('Neue Datei gespeichert, aber die alte konnte nicht gelöscht werden: ' + err.message, 'err'); return; }
+        dropImg(f.path); dropImg(np); $('#prog').hidden = true;
+        toast('Ersetzt: ' + np + '. ' + savedMsg() + ' Verweise im HTML ggf. auf ' + np + ' anpassen.', 'ok');
+        await load(); const nf = tree.find(x => x.path === np); if (nf) showImage(nf); else { cur = null; showGallery(); }
+        return;
+      }
       await writeFile(f.path, file, f.sha, p => progress(f.path, p));
       dropImg(f.path); $('#prog').hidden = true; toast('Ersetzt. ' + savedMsg(), 'ok');
       await load(); const nf = tree.find(x => x.path === f.path); if (nf) showImage(nf);
@@ -963,11 +1024,13 @@ async function showImage(f){
   };
   try {
     const v = await imgUrl(f); if (!v || my !== imgSeq) return;
+    const nx = list[i + 1]; keepOrig([imgKey(f), nx ? imgKey(nx) : '']);
     const im = new Image(); im.alt = '';
     const size = f.size != null ? f.size : v.size;
     im.onload = () => { $('#adMeta').textContent = (im.naturalWidth ? im.naturalWidth + '×' + im.naturalHeight + ' px · ' : '') + fmtSize(size); };
     im.onerror = () => { $('#adMeta').textContent = 'Vorschau nicht möglich'; };
     im.src = v.url; $('#adView').appendChild(im);
+    if (nx && !/\.(svg|gif|ico)$/i.test(nx.path)) imgUrl(nx).then(() => { if (my !== imgSeq) keepOrig([imgKey(cur || f)]); }).catch(() => {});
   } catch(err){ toast('Bild konnte nicht geladen werden: ' + err.message, 'err'); }
 }
 /* Filter & Pfeiltasten */
