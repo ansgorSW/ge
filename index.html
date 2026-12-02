@@ -124,6 +124,53 @@
   #toast{position:fixed;z-index:21;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 18px;border-radius:8px;max-width:90vw;font:14px system-ui,sans-serif}
   #toast.err{border-color:var(--bad)} #toast.ok{border-color:var(--ok)}
   @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:240px 1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+
+  /* ---- Admin: Tabs (5 Stück auf 300px) ---- */
+  .tabs button{padding:11px 2px;font-size:12px;letter-spacing:-.1px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ad-filter{padding:8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .ad-filter[hidden]{display:none}
+  .ad-filter input[type=search]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--ink);font:inherit;font-size:13px}
+  .ad-filter input[type=search]::placeholder{color:var(--mute)}
+  .ad-chk{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);cursor:pointer;user-select:none}
+  .ad-chk input{accent-color:var(--brass);width:15px;height:15px;margin:0}
+  .ad-chk:hover{color:var(--ink)}
+  .ad-count{margin-left:auto;font-size:11px;color:var(--mute)}
+  .card small{display:block;color:var(--mute);font-size:12px}
+  .ad-gal{flex:1;overflow:auto;padding:14px}
+  .ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .ad-th{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0;overflow:hidden;color:var(--ink)}
+  .ad-th:hover{border-color:var(--brass);filter:none}
+  .ad-th.on{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+  .ad-th .ad-img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg)}
+  .ad-th .ad-cap{display:block;padding:6px 8px}
+  .ad-th .ad-fn{display:block;font:12px ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ad-th .ad-sz{display:block;font-size:11px;color:var(--mute)}
+  .head .ad-meta{color:var(--mute);font-size:12px;white-space:nowrap}
+  .head .ad-nav{display:flex;gap:4px}
+  .head .ad-nav button{padding:7px 10px}
+  .head .ad-nav button:disabled{opacity:.35;cursor:default}
+  .ad-seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .ad-seg button{background:transparent;color:var(--mute);border-radius:0;padding:6px 10px;font-size:13px}
+  .ad-seg button.on{background:#2a3470;color:var(--ink)}
+  .ad-view{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px;
+    background-color:#2b2f45;
+    background-image:linear-gradient(45deg,#3a3f5c 25%,transparent 25%,transparent 75%,#3a3f5c 75%),linear-gradient(45deg,#3a3f5c 25%,transparent 25%,transparent 75%,#3a3f5c 75%);
+    background-size:20px 20px;background-position:0 0,10px 10px}
+  .ad-view img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+  .ad-view.px{place-items:start center}
+  .ad-view.px img{max-width:none;max-height:none}
+  .ad-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+  @media(max-width:760px){
+    .ad-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+    .ad-gal{padding:10px}
+    .head{flex-wrap:wrap}
+    .head .name{flex-basis:100%;order:-1}
+    .head .ad-meta{flex:1}
+    .ad-view{padding:8px}
+    .tabs button{font-size:11.5px}
+    .ad-filter{flex-direction:row;align-items:center}
+    .ad-filter input[type=search]{flex:1;min-width:0}
+  }
 </style>
 </head>
 <body>
@@ -373,8 +420,13 @@
       <div class="tabs">
         <button class="on" data-tab="home">Übersicht</button>
         <button data-tab="files">Dateien</button>
+        <button data-tab="images">Bilder</button>
         <button data-tab="videos">Videos</button>
         <button data-tab="ai">KI</button>
+      </div>
+      <div class="ad-filter" id="adFilter" hidden>
+        <input type="search" id="adQ" placeholder="Dateien filtern…" aria-label="Dateien filtern">
+        <label class="ad-chk"><input type="checkbox" id="adMedia"> media/ anzeigen <span class="ad-count" id="adCnt"></span></label>
       </div>
       <div class="side" id="side"></div>
       <div class="tools">
@@ -393,6 +445,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+const IMG = /\.(jpe?g|png|gif|webp|svg|avif|bmp|ico)$/i;
 const TEXT = /\.(html?|css|js|json|md|txt|svg|xml|csv)$/i;
 const PW_HASH = 'vbtwavfi0j';
 let tab = 'home', cur = null, repo = '', branch = '', tree = [], videoUrl = null;
@@ -567,24 +620,39 @@ $('#modeBtn').onclick = () => {
 
 /* ---------- Seitenleiste ---------- */
 const tabBtns = document.querySelectorAll('.tabs button');
-function setTab(t){
-  tab = t; cur = null;
+let q = '', showMedia = false;
+try { showMedia = localStorage.getItem('showMedia') === '1'; } catch(e){}
+const isMedia = f => /^media\//.test(f.path);
+const hiddenMedia = l => showMedia ? 0 : l.filter(isMedia).length;
+const vis = f => (showMedia || !isMedia(f)) && (!q || f.path.toLowerCase().includes(q));
+const sorted = l => l.sort((a, b) => a.path.localeCompare(b.path));
+const imgList = () => sorted(tree.filter(f => IMG.test(f.path) && vis(f)));
+const fmtSize = n => n == null ? '' : n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+function syncTab(t){
+  tab = t;
   tabBtns.forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+  $('#adFilter').hidden = t === 'home';
+  $('#importIn').accept = t === 'images' ? 'image/*' : '';
+  if (t !== 'images') leaveImages();
+}
+function setTab(t){
+  cur = null; syncTab(t);
   renderSide();
-  if (t === 'videos') showVideos(); else if (t === 'home') showHome();
+  if (t === 'videos') showVideos(); else if (t === 'home') showHome(); else if (t === 'images') showGallery();
   else $('#main').innerHTML = '<div class="empty">Wähle links eine Datei aus' + (t === 'ai' ? ', die die KI bearbeiten soll' : '') + '.</div>';
 }
 tabBtns.forEach(b => b.onclick = () => setTab(b.dataset.tab));
-function loaded(){ renderSide(); if (tab === 'home' && !cur) showHome(); }
+function loaded(){ renderSide(); if (!cur){ if (tab === 'home') showHome(); else if (tab === 'images') showGallery(); } }
 function renderSide(){
   const side = $('#side'); side.innerHTML = '';
-  const list = tree.filter(f => tab === 'videos' ? VIDEO.test(f.path) : !VIDEO.test(f.path)).sort((a, b) => a.path.localeCompare(b.path));
-  if (!list.length){ side.innerHTML = '<div class="empty">' + (tab === 'videos' ? 'Noch keine Videos.' : 'Keine Dateien.') + '</div>'; return; }
+  const list = sorted(tree.filter(f => (tab === 'videos' ? VIDEO.test(f.path) : tab === 'images' ? IMG.test(f.path) : !VIDEO.test(f.path) && !IMG.test(f.path)) && vis(f)));
+  $('#adCnt').textContent = list.length ? list.length + (q ? ' Treffer' : '') : '';
+  if (!list.length){ side.innerHTML = '<div class="empty">' + (q ? 'Keine Treffer.' : tab === 'videos' ? 'Noch keine Videos.' : tab === 'images' ? 'Noch keine Bilder.' : 'Keine Dateien.') + '</div>'; return; }
   list.forEach(f => {
     const b = document.createElement('button');
     b.className = 'file' + (cur && cur.path === f.path ? ' on' : '');
     b.textContent = f.path;
-    b.onclick = () => tab === 'videos' ? playVideo(f) : openFile(f);
+    b.onclick = () => tab === 'videos' ? playVideo(f) : tab === 'images' ? showImage(f) : openFile(f);
     side.appendChild(b);
   });
 }
@@ -593,13 +661,14 @@ function download(blob, name){
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function showHome(){
-  const vids = tree.filter(f => VIDEO.test(f.path)).length, fl = tree.length - vids;
+  const vl = tree.filter(f => VIDEO.test(f.path)), il = tree.filter(f => IMG.test(f.path)), fl = tree.filter(f => !VIDEO.test(f.path) && !IMG.test(f.path));
   const size = tree.reduce((a, f) => a + (f.size || 0), 0);
-  const cards = [['Dateien', fl], ['Videos', vids], ['Größe', size ? (size / 1048576).toFixed(1) + ' MB' : '–'], ['Modus', mode === 'gh' ? 'GitHub' : 'Lokal']];
+  const cnt = l => { const h = hiddenMedia(l); return [l.length - h, h ? '+' + h + ' versteckt' : '']; };
+  const cards = [['Dateien', ...cnt(fl)], ['Bilder', ...cnt(il)], ['Videos', ...cnt(vl)], ['Größe', size ? (size / 1048576).toFixed(1) + ' MB' : '–', ''], ['Modus', mode === 'gh' ? 'GitHub' : 'Lokal', '']];
   $('#main').innerHTML = '<div class="dash"><h2>Übersicht</h2><div class="cards">' +
-    cards.map(c => '<div class="card"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>').join('') +
-    '</div><div class="acts"><button id="qn">Neue Datei</button><button class="ghost" id="qv">Video hochladen</button><button class="ghost" id="qa">KI öffnen</button></div></div>';
-  $('#qn').onclick = () => $('#newFile').click(); $('#qv').onclick = () => setTab('videos'); $('#qa').onclick = () => setTab('ai');
+    cards.map(c => '<div class="card"><span>' + c[0] + '</span><b>' + c[1] + '</b>' + (c[2] ? '<small>' + c[2] + '</small>' : '') + '</div>').join('') +
+    '</div><div class="acts"><button id="qn">Neue Datei</button><button class="ghost" id="qi">Bild hochladen</button><button class="ghost" id="qv">Video hochladen</button><button class="ghost" id="qa">KI öffnen</button></div></div>';
+  $('#qn').onclick = () => $('#newFile').click(); $('#qi').onclick = () => setTab('images'); $('#qv').onclick = () => setTab('videos'); $('#qa').onclick = () => setTab('ai');
 }
 
 /* ---------- Editor ---------- */
@@ -609,10 +678,11 @@ function gutter(){
   $('#gut').scrollTop = ed.scrollTop;
 }
 function mark(){ const ed = $('#ed'); if (ed && cur) $('.name').textContent = cur.path + (ed.value !== cur.text ? ' ●' : ''); }
-async function openFile(f){
+async function openFile(f, asText){
+  if (IMG.test(f.path) && !asText){ showImage(f); return; }
   if (!TEXT.test(f.path)){ toast('Diese Dateiart lässt sich hier nicht bearbeiten.', 'err'); return; }
   try { f.text = await (await readFile(f)).text(); } catch(err){ toast('Öffnen fehlgeschlagen: ' + err.message, 'err'); return; }
-  if (tab === 'home' || tab === 'videos'){ tab = 'files'; tabBtns.forEach(x => x.classList.toggle('on', x.dataset.tab === 'files')); }
+  if (tab === 'home' || tab === 'videos' || tab === 'images') syncTab('files');
   cur = f; renderSide();
   const isHtml = /\.html?$/i.test(f.path);
   const ai = '<div class="ai"><h3>KI-Assistent</h3>' +
@@ -659,7 +729,7 @@ async function remove(f){
   if (!canWrite()) return;
   if (f.path === 'index.html'){ toast('index.html kann nicht gelöscht werden.', 'err'); return; }
   if (!confirm(f.path + ' wirklich löschen?')) return;
-  try { await removeFile(f); cur = null; $('#main').innerHTML = '<div class="empty">Gelöscht.</div>'; load(); }
+  try { await removeFile(f); dropImg(f.path); cur = null; $('#main').innerHTML = '<div class="empty">Gelöscht.</div>'; load(); }
   catch(err){ toast('Löschen fehlgeschlagen: ' + err.message, 'err'); }
 }
 
@@ -802,6 +872,113 @@ async function playVideo(f){
     videoUrl = URL.createObjectURL(blob); $('#vbox video').src = videoUrl;
   } catch(err){ toast('Video konnte nicht geladen werden: ' + err.message, 'err'); }
 }
+
+/* ---------- Bilder: Galerie & Ansicht ---------- */
+const imgCache = new Map(); let imgGen = 0, imgSeq = 0, galIO = null;
+const imgKey = f => f.path + '|' + (f.sha || '');
+function dropImg(path){ for (const [k, v] of imgCache) if (k.startsWith(path + '|')){ URL.revokeObjectURL(v.url); imgCache.delete(k); } }
+function leaveImages(){
+  imgGen++; imgSeq++; if (galIO){ galIO.disconnect(); galIO = null; }
+  imgCache.forEach(v => URL.revokeObjectURL(v.url)); imgCache.clear();
+}
+async function imgUrl(f){
+  const k = imgKey(f); if (imgCache.has(k)) return imgCache.get(k);
+  const g = imgGen; let blob = await readFile(f);
+  if (g !== imgGen) return null;
+  if (imgCache.has(k)) return imgCache.get(k);
+  if (/\.svg$/i.test(f.path) && blob.type !== 'image/svg+xml') blob = new Blob([blob], { type: 'image/svg+xml' });
+  const v = { url: URL.createObjectURL(blob), size: blob.size }; imgCache.set(k, v); return v;
+}
+function showGallery(){
+  if (galIO){ galIO.disconnect(); galIO = null; }
+  const list = imgList();
+  $('#main').innerHTML =
+    '<div class="head"><span class="name">Bilder</span><span class="ad-meta">' + list.length + (list.length === 1 ? ' Bild' : ' Bilder') + '</span></div>' +
+    '<div class="ad-gal" id="adGal"><div class="drop" id="drop">Bilder hierher ziehen oder klicken</div><input type="file" id="pick" accept="image/*" multiple hidden>' +
+    (list.length ? '<div class="ad-grid" id="adGrid"></div>' : '<div class="empty">' + (q ? 'Keine Treffer.' : 'Keine Bilder.') + '</div>') + '</div>';
+  const gal = $('#adGal'), drop = $('#drop'), pick = $('#pick');
+  const up = files => { const l = files.filter(x => IMG.test(x.name) || /^image\//.test(x.type)); if (l.length) upload(l); else toast('Nur Bilder können hier hochgeladen werden.', 'err'); };
+  drop.onclick = () => pick.click();
+  pick.onchange = () => { up([...pick.files]); pick.value = ''; };
+  gal.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  gal.ondragleave = e => { if (!gal.contains(e.relatedTarget)) drop.classList.remove('over'); };
+  gal.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); up([...e.dataTransfer.files]); };
+  if (!list.length) return;
+  const load1 = async (btn, f) => {
+    try {
+      const v = await imgUrl(f); if (!v) return;
+      btn.querySelector('img').src = v.url;
+      if (f.size == null) btn.querySelector('.ad-sz').textContent = fmtSize(v.size);
+    } catch(err){ btn.querySelector('.ad-sz').textContent = 'Fehler'; }
+  };
+  const obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ obs.unobserve(e.target); load1(e.target, e.target._f); }
+  }), { root: gal, rootMargin: '200px' }) : null;
+  galIO = obs;
+  const grid = $('#adGrid');
+  list.forEach(f => {
+    const b = el('button', 'ad-th'), im = el('img', 'ad-img'), cap = el('span', 'ad-cap');
+    im.alt = ''; b._f = f; b.title = f.path;
+    cap.append(el('span', 'ad-fn', f.path.split('/').pop()), el('span', 'ad-sz', fmtSize(f.size)));
+    b.append(im, cap); b.onclick = () => showImage(f);
+    grid.appendChild(b); if (obs) obs.observe(b); else load1(b, f);
+  });
+}
+async function showImage(f){
+  syncTab('images'); cur = f; renderSide();
+  const list = imgList(), i = list.findIndex(x => x.path === f.path), my = ++imgSeq, svg = /\.svg$/i.test(f.path);
+  $('#main').innerHTML =
+    '<div class="head"><span class="name"></span><span class="ad-meta" id="adMeta"></span>' +
+    '<span class="ad-nav"><button class="ghost" id="adPrev" title="Vorheriges">◀</button><button class="ghost" id="adNext" title="Nächstes">▶</button></span>' +
+    '<button class="ghost" id="adGalBtn">Galerie</button><button class="ghost" id="adCopy">Pfad kopieren</button><button class="ghost" id="adUse">Auf Seite verwenden</button>' +
+    '<button class="ghost" id="adRep">Ersetzen</button><input type="file" id="adRepIn" accept="image/*" hidden>' + (svg ? '<button class="ghost" id="adTxt">Als Text bearbeiten</button>' : '') +
+    '<button class="ghost" id="dl">Herunterladen</button><button class="danger" id="del">Löschen</button></div>' +
+    '<div class="ad-view" id="adView"></div>' +
+    '<div class="ad-bar"><span class="ad-seg"><button class="on" id="adFit">Einpassen</button><button id="ad100">100 %</button></span><span>←/→ blättern</span></div>';
+  $('.name').textContent = f.path;
+  $('#adPrev').disabled = i < 1; $('#adNext').disabled = i < 0 || i >= list.length - 1;
+  $('#adPrev').onclick = () => showImage(list[i - 1]); $('#adNext').onclick = () => showImage(list[i + 1]);
+  $('#adGalBtn').onclick = () => { cur = null; renderSide(); showGallery(); };
+  const copy = async (txt, msg) => { try { await navigator.clipboard.writeText(txt); toast(msg, 'ok'); } catch(e){ prompt('Zum Kopieren:', txt); } };
+  $('#adCopy').onclick = () => copy(f.path, 'Pfad kopiert.');
+  $('#adUse').onclick = () => copy('<img src="' + f.path.replace(/"/g, '%22') + '" alt="">', 'HTML-Snippet kopiert.');
+  if (svg) $('#adTxt').onclick = () => openFile(f, true);
+  $('#del').onclick = () => remove(f);
+  $('#dl').onclick = async () => { try { download(await readFile(f), f.path); } catch(err){ toast('Download fehlgeschlagen: ' + err.message, 'err'); } };
+  const px = on => { $('#adView').classList.toggle('px', on); $('#ad100').classList.toggle('on', on); $('#adFit').classList.toggle('on', !on); };
+  $('#adFit').onclick = () => px(false); $('#ad100').onclick = () => px(true);
+  $('#adRep').onclick = () => { if (canWrite()) $('#adRepIn').click(); };
+  $('#adRepIn').onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (!IMG.test(file.name) && !/^image\//.test(file.type)){ toast('Bitte eine Bilddatei wählen.', 'err'); return; }
+    if (mode === 'gh' && file.size > 50 * 1024 * 1024){ toast(file.name + ' ist größer als 50 MB.', 'err'); return; }
+    progress(f.path, null);
+    try {
+      await writeFile(f.path, file, f.sha, p => progress(f.path, p));
+      dropImg(f.path); $('#prog').hidden = true; toast('Ersetzt. ' + savedMsg(), 'ok');
+      await load(); const nf = tree.find(x => x.path === f.path); if (nf) showImage(nf);
+    } catch(err){ $('#prog').hidden = true; toast('Ersetzen fehlgeschlagen: ' + err.message, 'err'); }
+  };
+  try {
+    const v = await imgUrl(f); if (!v || my !== imgSeq) return;
+    const im = new Image(); im.alt = '';
+    const size = f.size != null ? f.size : v.size;
+    im.onload = () => { $('#adMeta').textContent = (im.naturalWidth ? im.naturalWidth + '×' + im.naturalHeight + ' px · ' : '') + fmtSize(size); };
+    im.onerror = () => { $('#adMeta').textContent = 'Vorschau nicht möglich'; };
+    im.src = v.url; $('#adView').appendChild(im);
+  } catch(err){ toast('Bild konnte nicht geladen werden: ' + err.message, 'err'); }
+}
+/* Filter & Pfeiltasten */
+function refreshList(){ renderSide(); if (tab === 'images' && !cur) showGallery(); }
+$('#adQ').oninput = e => { q = e.target.value.trim().toLowerCase(); refreshList(); };
+$('#adMedia').checked = showMedia;
+$('#adMedia').onchange = e => { showMedia = e.target.checked; try { localStorage.setItem('showMedia', showMedia ? '1' : '0'); } catch(err){} refreshList(); };
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || $('#team').hidden || !$('#adView')) return;
+  const t = document.activeElement;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const b = $(e.key === 'ArrowLeft' ? '#adPrev' : '#adNext'); if (b && !b.disabled){ e.preventDefault(); b.click(); }
+});
 
 /* Beim Neuladen im Team-Bereich wieder öffnen (muss ganz am Ende stehen) */
 
