@@ -11,10 +11,52 @@
   body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
   [hidden]{display:none!important}
 
-  #home{min-height:100%;display:grid;place-items:center;padding:2rem;text-align:center;
-    background:radial-gradient(circle at 50% 40%,#1a2050 0,var(--bg) 65%)}
-  #home h1{font-weight:400;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.2;margin:0;cursor:default;user-select:none}
-  #home h1 span{display:block;font-size:.5em;color:var(--brass);margin-top:.8rem;font-style:italic}
+  /* ---------- Präsentation (Startseite) ---------- */
+  #home{font:17px/1.65 Georgia,"Times New Roman",serif}
+  #home a{color:var(--brass)}
+  .nav{position:sticky;top:0;z-index:3;display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center;padding:10px 16px;
+    background:rgba(16,20,42,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font:14px system-ui,sans-serif}
+  #home .nav a{color:var(--mute);text-decoration:none;padding:4px 2px}
+  #home .nav a:hover,#home .nav a.on{color:var(--ink);box-shadow:inset 0 -2px var(--brass)}
+  .hero{position:relative;min-height:88vh;display:grid;place-items:center;text-align:center;padding:2rem 16px;overflow:hidden}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;opacity:.45}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,20,42,.2),var(--bg) 96%)}
+  .hero>div{position:relative;z-index:1;max-width:760px}
+  #home h1{font-weight:400;font-size:clamp(2rem,6vw,4rem);line-height:1.15;margin:0;cursor:default;user-select:none;text-shadow:0 2px 20px #000}
+  #home h1 span{display:block;font-size:.45em;color:var(--brass);margin-top:.8rem;font-style:italic}
+  .lead{font-size:1.15rem;color:#cfd2e6;margin:1.4rem auto 0;max-width:620px}
+  .down{display:inline-block;margin-top:2rem;color:var(--brass);font:14px system-ui,sans-serif;text-decoration:none;border:1px solid var(--brass);border-radius:99px;padding:8px 18px}
+  .sec{max-width:1100px;margin:0 auto;padding:72px 16px;scroll-margin-top:50px}
+  .sec>h2{font-weight:400;font-size:clamp(1.6rem,3.5vw,2.3rem);margin:0 0 6px;color:var(--brass)}
+  .kicker{font:12px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .prose{max-width:68ch}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-top:28px}
+  .split.rev>:first-child{order:2}
+  figure{margin:0}
+  figure img,figure video{display:block;width:100%;max-height:none;border-radius:10px;border:1px solid var(--line);background:#000;cursor:zoom-in}
+  figure video{cursor:auto}
+  figcaption{font:13px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:8px}
+  .cmp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:28px}
+  .cmp .split{margin-top:12px}
+  .cmp h3{font-weight:400;font-size:1.4rem;margin:0 0 4px}
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;font:14px/1.5 system-ui,sans-serif}
+  .vs div{background:var(--bg);border-radius:8px;padding:12px 14px;border-left:3px solid var(--lapis)}
+  .vs div.real{border-left-color:var(--ok)}
+  .vs b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+  .badge{display:inline-block;font:600 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+  .badge.ok{background:#17352a;color:#a6e8c8} .badge.part{background:#3a3117;color:#f0d89a} .badge.no{background:#3a1d24;color:#ffb4b8}
+  .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
+  .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:28px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}
+  .facts div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px system-ui,sans-serif;color:var(--mute)}
+  .facts b{display:block;font:400 1.7rem Georgia,serif;color:var(--ink)}
+  .src{font:14px/1.6 system-ui,sans-serif;color:var(--mute);padding-left:1.2rem}
+  .src a{word-break:break-all}
+  .foot{border-top:1px solid var(--line);text-align:center;padding:28px 16px;font:13px system-ui,sans-serif;color:var(--mute)}
+  .todo{border:1px dashed var(--brass);border-radius:8px;padding:10px 14px;color:var(--brass);font:13px system-ui,sans-serif;margin-top:16px}
+  #lb{position:fixed;inset:0;z-index:9;background:rgba(5,6,15,.94);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+  #lb img{max-width:100%;max-height:90vh;border-radius:8px}
+  @media(max-width:800px){.split,.vs{grid-template-columns:1fr}.split.rev>:first-child{order:0}.sec{padding:52px 16px}}
 
   #gate{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,12,28,.85)}
   #gate form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;width:min(320px,90vw);font:14px system-ui,sans-serif}
@@ -85,7 +127,216 @@
 <body>
 
 <section id="home">
-  <h1 id="title">Assassin’s Creed Mirage<span>Historisch richtig?</span></h1>
+  <nav class="nav" aria-label="Abschnitte">
+    <a href="#start">Start</a><a href="#hintergrund">Hintergrund</a><a href="#vergleich">Vergleich</a>
+    <a href="#galerie">Galerie</a><a href="#videos">Videos</a><a href="#weisheit">Haus der Weisheit</a>
+    <a href="#fazit">Fazit</a><a href="#quellen">Quellen</a>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <header class="hero" id="start">
+    <video autoplay muted loop playsinline preload="metadata" poster="media/posters/video-2.jpg" aria-hidden="true">
+      <source src="videos/1a1c6e01cf673-master_playlist.mp4" type="video/mp4">
+    </video>
+    <div>
+      <div class="kicker">Projekt · Worldbuilding</div>
+      <h1 id="title">Assassin’s Creed Mirage<span>Historisch richtig?</span></h1>
+      <p class="lead">Wie realistisch ist das Bagdad des 9. Jahrhunderts im Spiel? Wir vergleichen die Spielwelt mit historischen Quellen: Größe, Landschaft, Fluss und Stadtmauern.</p>
+      <a class="down" href="#einleitung">Zur Präsentation ↓</a>
+    </div>
+  </header>
+
+  <!-- ===== EINLEITUNG ===== -->
+  <section class="sec" id="einleitung">
+    <div class="kicker">Einleitung</div>
+    <h2>Worum geht es?</h2>
+    <div class="prose">
+      <p>„Assassin’s Creed Mirage“ (2023) spielt im Bagdad des 9. Jahrhunderts, der Hauptstadt des Abbasiden-Kalifats und damals einer der größten Städte der Welt. Ubisoft hat dafür mit Historikern zusammengearbeitet. Aber wie realistisch ist die Stadt im Spiel wirklich?</p>
+      <p>Wir vergleichen die Spielwelt mit Referenzbildern, Wikipedia und Rekonstruktionen historischer Städte im Irak. Wichtig vorab: Vom alten Bagdad ist fast nichts erhalten. Vieles ist auch für Historiker eine Rekonstruktion.</p>
+    </div>
+  </section>
+
+  <!-- ===== HINTERGRUND ===== -->
+  <section class="sec" id="hintergrund">
+    <div class="kicker">Historischer Hintergrund</div>
+    <h2>Die Runde Stadt</h2>
+    <div class="split">
+      <div class="prose">
+        <p>762 gründete Kalif al-Mansur am Tigris eine neue Hauptstadt: Madinat as-Salam, die „Stadt des Friedens“. Bis 766 entstand die berühmte Runde Stadt. Mehrere ringförmige Mauern schützten sie, vier Tore zeigten nach Kufa, Basra, Damaskus und Khurasan.</p>
+        <p>In der Mitte standen der Palast mit der grünen Kuppel und die Große Moschee. Schnell wuchs Bagdad weit über die Mauern hinaus. 1258 zerstörten die Mongolen die Stadt.</p>
+      </div>
+      <figure>
+        <img src="media/posters/shot-1.jpg" alt="Blick von einem Aussichtspunkt über die dichten Lehmhäuser Bagdads mit Palmen und Kuppeln" loading="lazy">
+        <figcaption>Im Spiel: Blick über Bagdad, ein Meer aus flachen Lehmhäusern mit Palmen und Kuppeln.</figcaption>
+      </figure>
+    </div>
+    <div class="facts">
+      <div><b>762</b>Gründung durch al-Mansur</div>
+      <div><b>2–3 km</b>Durchmesser der Runden Stadt</div>
+      <div><b>4</b>Stadttore</div>
+      <div><b>3</b>konzentrische Mauerringe</div>
+    </div>
+  </section>
+
+  <!-- ===== VERGLEICH ===== -->
+  <section class="sec" id="vergleich">
+    <div class="kicker">Analyse</div>
+    <h2>Spiel vs. Realität</h2>
+    <p class="prose">Unsere Beobachtungen aus dem Spiel, geprüft an historischen Quellen. Zuerst der grobe Aufbau, dann ein Detail.</p>
+
+    <!-- Vergleich 1 -->
+    <article class="cmp">
+      <h3>1 · Größe der Stadt <span class="badge part">Andersherum</span></h3>
+      <div class="split">
+        <div>
+          <div class="vs">
+            <div><b>Im Spiel</b>Stadtkern ca. 2,4 km², ungefähr so groß wie Paris in „AC Unity“.</div>
+            <div class="real"><b>In echt</b>Schon die Runde Stadt maß 2–3 km im Durchmesser, dazu Karkh und Rusafa am Tigris. Um 900 vermutlich mehrere hunderttausend Einwohner.</div>
+          </div>
+          <p>Unser erster Eindruck war, dass Bagdad in echt kleiner war. Die Quellen zeigen das Gegenteil: Das Spiel verkleinert die Stadt stark, damit sie spielbar bleibt.</p>
+        </div>
+        <figure>
+          <video controls preload="none" playsinline poster="media/posters/video-2.jpg">
+            <source src="videos/1a1c6e01cf673-master_playlist.mp4" type="video/mp4">
+          </video>
+          <figcaption>Rundblick bei Nacht: Häusermeer bis zum Horizont.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <!-- Vergleich 2 -->
+    <article class="cmp">
+      <h3>2 · Grün vs. Wüste <span class="badge ok">Stimmt</span></h3>
+      <div class="split rev">
+        <div>
+          <div class="vs">
+            <div><b>Im Spiel</b>Viel Sand und trockenes Land, rund um die Stadt liegt Wüste.</div>
+            <div class="real"><b>In echt</b>Kanäle (Isa, Sarat), Palastgärten, Parks und bewässerte Dattelpalmenhaine im Umland („Sawad“). Die Wüste begann erst weiter draußen.</div>
+          </div>
+          <p>In der Stadt zeigt auch das Spiel Gärten. Das Umland ist aber deutlich zu wüstenhaft.</p>
+        </div>
+        <figure>
+          <img src="media/posters/shot-3.jpg" alt="Nachtansicht mit Gärten und Zypressen, am Horizont flaches, karges Land" loading="lazy">
+          <figcaption>Gärten in der Stadt, karge Ebene am Horizont.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <!-- Vergleich 3 -->
+    <article class="cmp">
+      <h3>3 · Fluss &amp; Brücken <span class="badge part">Teilweise</span></h3>
+      <div class="split">
+        <div>
+          <div class="vs">
+            <div><b>Im Spiel</b>Der Fluss wirkt größer, Brücken fehlen.</div>
+            <div class="real"><b>In echt</b>Der Tigris war ein breiter Strom mit vielen Kanälen. Darüber führten Schiffsbrücken: nebeneinander festgebundene Boote mit Planken.</div>
+          </div>
+          <p>Die fehlenden Brücken sind ein echter Unterschied zur Geschichte. Ob der Fluss im Spiel wirklich breiter ist, müssten wir noch mit einer Karte nachmessen.</p>
+        </div>
+        <figure>
+          <video controls preload="none" playsinline poster="media/posters/video-1.jpg">
+            <source src="videos/1a1c6dff81814-master_playlist.mp4" type="video/mp4">
+          </video>
+          <figcaption>Rundschwenk in der Dämmerung: Stadtmauer und ein Flussarm mit Booten.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <!-- Vergleich 4 -->
+    <article class="cmp">
+      <h3>4 · Detail: Stadtmauer &amp; Wassergraben <span class="badge part">Teilweise</span></h3>
+      <div class="split rev">
+        <div>
+          <div class="vs">
+            <div><b>Im Spiel</b>Die innere Stadtmauer hat einen Wassergraben.</div>
+            <div class="real"><b>In echt</b>Quellen erwähnen einen tiefen Graben, aber vor der äußeren Mauer. Ob er immer Wasser führte, ist unsicher.</div>
+          </div>
+          <p>Ein Graben ist also nicht erfunden. Das Spiel ist hier näher an den Quellen als gedacht, setzt ihn aber an eine andere Stelle.</p>
+        </div>
+        <figure>
+          <img src="media/posters/shot-2.jpg" alt="Gebogene doppelte Stadtmauer mit Zinnen und Kränen, dahinter ein großer Kuppelbau" loading="lazy">
+          <figcaption>Doppelte, gebogene Mauer der Runden Stadt, dahinter der Kuppelbau im Zentrum.</figcaption>
+        </figure>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== GALERIE ===== -->
+  <section class="sec" id="galerie">
+    <div class="kicker">Bilder</div>
+    <h2>Galerie</h2>
+    <div class="gal">
+      <figure><img src="media/posters/shot-1.jpg" data-full="1a1c6dfe01d22-screenshotUrl.jpg" alt="Überblick über Bagdad bei Tag" loading="lazy"><figcaption>Überblick bei Tag</figcaption></figure>
+      <figure><img src="media/posters/shot-2.jpg" data-full="1a1c6e0171c47-screenshotUrl.jpg" alt="Stadtmauer in der Dämmerung" loading="lazy"><figcaption>Stadtmauer in der Dämmerung</figcaption></figure>
+      <figure><img src="media/posters/shot-3.jpg" data-full="1a1c6e02f1459-screenshotUrl.jpg" alt="Gärten und Paläste bei Nacht" loading="lazy"><figcaption>Gärten und Paläste bei Nacht</figcaption></figure>
+    </div>
+    <p class="todo">Platzhalter: Hier können noch echte Referenzbilder (Rekonstruktionen, historische Karten) zum direkten Vergleich ergänzt werden.</p>
+  </section>
+
+  <!-- ===== VIDEOS ===== -->
+  <section class="sec" id="videos">
+    <div class="kicker">Clips</div>
+    <h2>Videos</h2>
+    <div class="vids">
+      <figure>
+        <video controls preload="none" playsinline poster="media/posters/video-1.jpg"><source src="videos/1a1c6dff81814-master_playlist.mp4" type="video/mp4"></video>
+        <figcaption>Mauer und Fluss in der Dämmerung (17 s)</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline poster="media/posters/video-2.jpg"><source src="videos/1a1c6e01cf673-master_playlist.mp4" type="video/mp4"></video>
+        <figcaption>Die Stadt bei Nacht (18 s)</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline poster="media/posters/video-3.jpg"><source src="videos/Assassin%27s-Creed%C2%AE-Mirage_20261104193351.mp4" type="video/mp4"></video>
+        <figcaption>Zwischensequenz: der Orden der Verborgenen (15 s, Atmosphäre)</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline poster="media/posters/video-4.jpg"><source src="videos/GE-4.mp4" type="video/mp4"></video>
+        <figcaption>Spielanfang in Anbar mit Oase und Flussufer (4:50 min)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== HAUS DER WEISHEIT ===== -->
+  <section class="sec" id="weisheit">
+    <div class="kicker">Exkurs</div>
+    <h2>Das Haus der Weisheit</h2>
+    <div class="prose">
+      <p>Das Haus der Weisheit (Bayt al-Hikma) war ein berühmtes Bibliotheks- und Gelehrtenzentrum. Unter Harun ar-Raschid und al-Maʾmun übersetzten Gelehrte dort griechische, persische und indische Bücher ins Arabische. Mit ihm wird auch al-Chwarizmi verbunden, auf den die Wörter „Algorithmus“ und „Algebra“ zurückgehen.</p>
+      <p>Wie das Gebäude aussah, weiß niemand genau. Im Spiel ist es ein Schauplatz, sein Aussehen ist aber eine künstlerische Rekonstruktion.</p>
+    </div>
+    <p class="todo">Platzhalter: Bild vom Haus der Weisheit (aus projekt.txt) als eigene Datei ins Repo legen und hier einbinden.</p>
+  </section>
+
+  <!-- ===== FAZIT ===== -->
+  <section class="sec" id="fazit">
+    <div class="kicker">Ergebnis</div>
+    <h2>Fazit</h2>
+    <div class="prose">
+      <p>Mirage zeigt viele echte Details: die Runde Stadt mit Toren, Palast und Moschee, sogar einen Graben. Mit dem Codex „History of Baghdad“ vermittelt das Spiel echtes Wissen. Bei Größe und Landschaft weicht es aber deutlich ab. Das echte Bagdad war viel größer, grüner und durch Schiffsbrücken verbunden.</p>
+      <p><b>Unser Urteil:</b> eine gute Annäherung, aber keine exakte Rekonstruktion.</p>
+    </div>
+  </section>
+
+  <!-- ===== QUELLEN ===== -->
+  <section class="sec" id="quellen">
+    <div class="kicker">Belege</div>
+    <h2>Quellen</h2>
+    <ul class="src">
+      <li>Eigene Referenzbilder aus dem Spiel (PS5) und echte Referenzbilder</li>
+      <li>Wikipedia: Round City of Baghdad – <a href="https://en.wikipedia.org/wiki/Round_City_of_Baghdad" target="_blank" rel="noopener">en.wikipedia.org/wiki/Round_City_of_Baghdad</a></li>
+      <li>Wikipedia: History of Baghdad – <a href="https://en.wikipedia.org/wiki/History_of_Baghdad" target="_blank" rel="noopener">en.wikipedia.org/wiki/History_of_Baghdad</a></li>
+      <li>Wikipedia: Nahr Isa – <a href="https://en.wikipedia.org/wiki/Nahr_Isa" target="_blank" rel="noopener">en.wikipedia.org/wiki/Nahr_Isa</a></li>
+      <li>Archnet: Madina al-Mansur al-Mudawwara – <a href="https://archnet.org/sites/3826" target="_blank" rel="noopener">archnet.org/sites/3826</a></li>
+      <li>The Conversation (Glaire Anderson): What the new Assassin’s Creed game tells us about ninth-century Baghdad – <a href="https://theconversation.com/what-the-new-assassins-creed-game-tells-us-about-ninth-century-baghdad-from-the-art-historian-who-worked-on-the-game-209755" target="_blank" rel="noopener">theconversation.com</a></li>
+      <li>Ubisoft News: History of Baghdad feature – <a href="https://news.ubisoft.com/en-us/article/3q7ANVXHm68MIG99qNrPCl/assassins-creed-mirage-introduces-history-of-baghdad-feature-to-bring-players-closer-to-history" target="_blank" rel="noopener">news.ubisoft.com</a></li>
+      <li>GamesRadar: Creating Baghdad – <a href="https://www.gamesradar.com/assassins-creed-mirage-on-the-radar-creating-baghdad" target="_blank" rel="noopener">gamesradar.com</a></li>
+      <li>Dot Esports: Mirage map size compared – <a href="https://dotesports.com/assassins-creed/news/assassins-creed-mirage-map-size-baghdad-and-other-ac-cities-compared" target="_blank" rel="noopener">dotesports.com</a></li>
+    </ul>
+  </section>
+
+  <footer class="foot">Schulprojekt · Worldbuilding · Spielaufnahmen: Assassin’s Creed Mirage © Ubisoft</footer>
+  <div id="lb" hidden><img alt=""></div>
 </section>
 
 <div id="gate" hidden>
@@ -536,6 +787,21 @@ async function playVideo(f){
 }
 
 /* Beim Neuladen im Team-Bereich wieder öffnen (muss ganz am Ende stehen) */
+
+/* ---------- Präsentation: Lightbox & aktive Navigation ---------- */
+document.querySelectorAll('#home figure img').forEach(img => img.addEventListener('click', () => {
+  const lb = $('#lb'); lb.querySelector('img').src = img.dataset.full || img.src; lb.querySelector('img').alt = img.alt; lb.hidden = false;
+}));
+$('#lb').onclick = () => $('#lb').hidden = true;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lb').hidden = true; });
+document.querySelectorAll('#home video[controls]').forEach(v => v.addEventListener('play', () =>
+  document.querySelectorAll('#home video[controls]').forEach(o => { if (o !== v) o.pause(); })));
+if ('IntersectionObserver' in window){
+  const links = document.querySelectorAll('.nav a');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting)
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('#home header[id], #home section[id]').forEach(s => io.observe(s));
+}
 if (location.hash === '#team') askPw();
 </script>
 </body>
