@@ -65,7 +65,7 @@
   #gate input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;color:var(--ink);font:inherit;margin-bottom:12px}
   #gate input.bad{border-color:var(--bad)}
 
-  #team{height:100%;display:flex;flex-direction:column;font:14px/1.45 system-ui,sans-serif}
+  #team{height:100%;overflow:hidden;display:flex;flex-direction:column;font:14px/1.45 system-ui,sans-serif}
   .bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
   .bar b{font:400 17px Georgia,serif;color:var(--brass)}
   .bar .sp{flex:1}
@@ -75,7 +75,7 @@
   button.danger{background:var(--bad)}
   button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 
-  #app{flex:1;display:grid;grid-template-columns:300px 1fr;min-height:0}
+  #app{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-width:0;min-height:0}
   aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
   .tabs{display:flex;border-bottom:1px solid var(--line)}
   .tabs button{flex:1;background:none;border-radius:0;color:var(--mute);padding:11px}
@@ -123,7 +123,7 @@
   @media(max-width:900px){.ai{width:100%;max-width:none;border-left:0;border-top:1px solid var(--line)}.row{flex-direction:column}}
   #toast{position:fixed;z-index:21;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 18px;border-radius:8px;max-width:90vw;font:14px system-ui,sans-serif}
   #toast.err{border-color:var(--bad)} #toast.ok{border-color:var(--ok)}
-  @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:240px 1fr}aside{border-right:0;border-bottom:1px solid var(--line)}
+  @media(max-width:760px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:240px minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line)}
     .bar{flex-wrap:wrap;gap:6px 8px;padding:8px 12px}.bar .sp{display:none}#st{flex-basis:100%;order:3;font-size:12px}.bar button{padding:6px 10px;font-size:13px}}
   .head.ad-ihead{flex-wrap:wrap}.head.ad-ihead .name{flex-basis:100%}
 
@@ -154,13 +154,16 @@
   .ad-seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
   .ad-seg button{background:transparent;color:var(--mute);border-radius:0;padding:6px 10px;font-size:13px}
   .ad-seg button.on{background:#2a3470;color:var(--ink)}
-  .ad-view{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px;
+  .ad-view{--p:16px;flex:1;min-width:0;min-height:0;overflow:auto;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:var(--p);
     background-color:#2b2f45;
     background-image:linear-gradient(45deg,#3a3f5c 25%,transparent 25%,transparent 75%,#3a3f5c 75%),linear-gradient(45deg,#3a3f5c 25%,transparent 25%,transparent 75%,#3a3f5c 75%);
     background-size:20px 20px;background-position:0 0,10px 10px}
-  .ad-view img{display:block;max-width:100%;max-height:100%;object-fit:contain}
-  .ad-view.px{place-items:start center}
-  .ad-view.px img{max-width:none;max-height:none}
+  /* Einpassen: Bild absolut in die Zelle, passt garantiert */
+  .ad-view img{display:block;position:absolute;top:var(--p);right:var(--p);bottom:var(--p);left:var(--p);width:calc(100% - 2*var(--p));height:calc(100% - 2*var(--p));max-width:none;max-height:none;object-fit:contain}
+  .ad-view.px{grid-template:auto/auto;place-items:start center}
+  .ad-view.px img{position:static;width:auto;height:auto;max-width:none;max-height:none;object-fit:none}
+  .ad-more{display:none}
+  .ad-acts{display:contents}
   .ad-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
   @media(max-width:760px){
     .ad-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
@@ -168,10 +171,20 @@
     .head{flex-wrap:wrap}
     .head .name{flex-basis:100%;order:-1}
     .head .ad-meta{flex:1}
-    .ad-view{padding:8px}
+    .ad-view{--p:8px}
     .tabs button{font-size:11.5px}
     .ad-filter{flex-direction:row;align-items:center}
     .ad-filter input[type=search]{flex:1;min-width:0}
+  }
+  @media(max-width:760px),(max-height:600px){
+    .head.ad-ihead{position:relative;flex-wrap:wrap;gap:4px 6px;padding:6px 10px}
+    .head.ad-ihead .name{flex-basis:100%;order:-1;font-size:12px}
+    .head.ad-ihead button{padding:5px 8px;font-size:12px}
+    .head.ad-ihead .ad-more{display:inline-block}
+    .head.ad-ihead .ad-acts{display:none;position:absolute;right:10px;top:100%;z-index:20;flex-direction:column;align-items:stretch;gap:4px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #0008}
+    .head.ad-ihead .ad-acts.open{display:flex}
+    .ad-view{min-height:150px}
+    .ad-bar{padding:4px 10px}
   }
 </style>
 </head>
@@ -974,12 +987,16 @@ async function showImage(f){
   $('#main').innerHTML =
     '<div class="head ad-ihead"><span class="name"></span><span class="ad-meta" id="adMeta"></span>' +
     '<span class="ad-nav"><button class="ghost" id="adPrev" title="Vorheriges">◀</button><button class="ghost" id="adNext" title="Nächstes">▶</button></span>' +
-    '<button class="ghost" id="adGalBtn">Galerie</button><button class="ghost" id="adCopy">Pfad kopieren</button><button class="ghost" id="adUse">Auf Seite verwenden</button>' +
+    '<button class="ghost" id="adGalBtn">Galerie</button><button class="ghost ad-more" id="adMore" aria-expanded="false">⋯ Aktionen</button><span class="ad-acts" id="adActs"><button class="ghost" id="adCopy">Pfad kopieren</button><button class="ghost" id="adUse">Auf Seite verwenden</button>' +
     '<button class="ghost" id="adRep">Ersetzen</button><input type="file" id="adRepIn" accept="image/*" hidden>' + (svg ? '<button class="ghost" id="adTxt">Als Text bearbeiten</button>' : '') +
-    '<button class="ghost" id="dl">Herunterladen</button><button class="danger" id="del">Löschen</button></div>' +
+    '<button class="ghost" id="dl">Herunterladen</button><button class="danger" id="del">Löschen</button></span></div>' +
     '<div class="ad-view" id="adView"></div>' +
     '<div class="ad-bar"><span class="ad-seg"><button class="on" id="adFit">Einpassen</button><button id="ad100">100 %</button></span><span>←/→ blättern</span></div>';
   $('.name').textContent = f.path;
+  const acts = $('#adActs'), more = $('#adMore');
+  more.onclick = e => { e.stopPropagation(); const o = acts.classList.toggle('open'); more.setAttribute('aria-expanded', o); };
+  acts.onclick = e => { if (e.target.closest('button')) acts.classList.remove('open'); };
+  $('#main').addEventListener('click', e => { if (!e.target.closest('#adActs,#adMore')) acts.classList.remove('open'); });
   $('#adPrev').disabled = i < 1; $('#adNext').disabled = i < 0 || i >= list.length - 1;
   $('#adPrev').onclick = () => showImage(list[i - 1]); $('#adNext').onclick = () => showImage(list[i + 1]);
   $('#adGalBtn').onclick = () => { cur = null; renderSide(); showGallery(); };
@@ -1033,6 +1050,11 @@ async function showImage(f){
     if (nx && !/\.(svg|gif|ico)$/i.test(nx.path)) imgUrl(nx).then(() => { if (my !== imgSeq) keepOrig([imgKey(cur || f)]); }).catch(() => {});
   } catch(err){ toast('Bild konnte nicht geladen werden: ' + err.message, 'err'); }
 }
+/* Dokument nie seitlich verschoben lassen, solange #team offen ist */
+window.addEventListener('scroll', () => {
+  const se = document.scrollingElement;
+  if (!$('#team').hidden && se && se.scrollLeft !== 0) se.scrollLeft = 0;
+}, { passive: true });
 /* Filter & Pfeiltasten */
 function refreshList(){ renderSide(); if (tab === 'images' && !cur) showGallery(); }
 $('#adQ').oninput = e => { q = e.target.value.trim().toLowerCase(); refreshList(); };
