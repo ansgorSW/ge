@@ -32,7 +32,7 @@
   .prose{max-width:68ch}
   .split{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-top:28px}
   .split.rev>:first-child{order:2}
-  #karten .split{align-items:start}
+  figure.wide{margin-top:28px}
   figure{margin:0}
   figure img,figure video{display:block;width:100%;max-height:none;border-radius:10px;border:1px solid var(--line);background:#000;cursor:zoom-in}
   figure video{cursor:auto}
@@ -130,7 +130,7 @@
 
 <section id="home">
   <nav class="nav" aria-label="Abschnitte">
-    <a href="#start">Start</a><a href="#hintergrund">Hintergrund</a><a href="#karten">Karten</a><a href="#vergleich">Vergleich</a>
+    <a href="#start">Start</a><a href="#hintergrund">Hintergrund</a><a href="#karten">Karte</a><a href="#vergleich">Vergleich</a>
     <a href="#galerie">Galerie</a><a href="#videos">Videos</a><a href="#weisheit">Haus der Weisheit</a>
     <a href="#fazit">Fazit</a><a href="#quellen">Quellen</a>
   </nav>
@@ -180,20 +180,19 @@
     </div>
   </section>
 
-  <!-- ===== KARTEN ===== -->
+  <!-- ===== KARTE ===== -->
   <section class="sec" id="karten">
     <div class="kicker">Rekonstruktion</div>
     <h2>So sah Bagdad wahrscheinlich aus</h2>
-    <p class="prose">Vom alten Bagdad ist nichts ausgegraben. Unsere Karten folgen den Beschreibungen in historischen Quellen (al-Yaʿqubi, al-Khatib al-Baghdadi) und sind schematisch, nicht maßstabsgetreu.</p>
-    <div class="split">
-      <figure>
-        <img src="media/karten/runde-stadt.svg" alt="Schema der Runden Stadt: Graben, äußere Mauer, Hauptmauer, Wohnring, innere Mauer, Palast und Moschee im Zentrum, vier Tore" loading="lazy">
-        <figcaption>Die Runde Stadt: drei Mauerringe, vier Tore und ein Graben vor der äußeren Mauer.</figcaption>
-      </figure>
-      <figure>
-        <img src="media/karten/bagdad-um-900.svg" alt="Schema von Bagdad um 900: Runde Stadt, Karkh und Harbiya im Westen, Rusafa im Osten, Tigris mit drei Schiffsbrücken, Kanäle und Gärten" loading="lazy">
-        <figcaption>Bagdad um 900: Die Stadt reicht weit über die Runde Stadt hinaus. Schiffsbrücken verbinden die Ufer, ringsum Gärten und Felder.</figcaption>
-      </figure>
+    <p class="prose">Vom alten Bagdad ist nichts ausgegraben. Diese Rekonstruktionszeichnung zeigt die Stadt nach den historischen Beschreibungen: die Runde Stadt mit Palast und Moschee in der Mitte, die Vorstädte drumherum und den Tigris mit Häfen und Brücken.</p>
+    <figure class="wide">
+      <img src="gl5tt6vhnoue1.jpeg" alt="Rekonstruktionszeichnung von Bagdad: Runde Stadt mit Palast und Moschee in der Mitte, umgeben von Vorstädten, Gärten und Feldern, rechts der Tigris mit Häfen und Brücken" loading="lazy">
+      <figcaption>Rekonstruktionszeichnung von Bagdad (französische Beschriftung). Übersetzt: <i>Palais et mosquée du calife</i> = Palast und Moschee des Kalifen · <i>Quartier des fonctionnaires</i> = Beamtenviertel · <i>Port</i> = Hafen · <i>Palais du Khuld</i> = Khuld-Palast · <i>Grande mosquée de Rusâfa et palais d’Al-Mahdi</i> = Große Moschee von Rusafa und Palast al-Mahdis · <i>Souks</i> = Märkte · <i>Tigre</i> = Tigris.</figcaption>
+    </figure>
+    <div class="facts">
+      <div><b>Grün</b>Gärten, Felder und Palmen rund um die Stadt</div>
+      <div><b>Brücken</b>Übergänge über Tigris und Kanäle</div>
+      <div><b>Vorstädte</b>Die Stadt wächst weit über die Mauer hinaus</div>
     </div>
   </section>
 
@@ -319,15 +318,9 @@
   <section class="sec" id="weisheit">
     <div class="kicker">Exkurs</div>
     <h2>Das Haus der Weisheit</h2>
-    <div class="split">
     <div class="prose">
       <p>Das Haus der Weisheit (Bayt al-Hikma) war ein berühmtes Bibliotheks- und Gelehrtenzentrum. Unter Harun ar-Raschid und al-Maʾmun übersetzten Gelehrte dort griechische, persische und indische Bücher ins Arabische. Mit ihm wird auch al-Chwarizmi verbunden, auf den die Wörter „Algorithmus“ und „Algebra“ zurückgehen.</p>
-      <p>Wie das Gebäude aussah, weiß niemand genau. Im Spiel ist es ein Schauplatz, sein Aussehen ist aber eine künstlerische Rekonstruktion.</p>
-    </div>
-    <figure>
-      <img src="media/karten/haus-der-weisheit.svg" alt="Illustration: Bogenhalle mit Bücherregalen und einer Lampe über einem Lesepult" loading="lazy">
-      <figcaption>Freie Illustration einer Bibliothekshalle. Wie das Haus der Weisheit wirklich aussah, ist nicht überliefert.</figcaption>
-    </figure>
+      <p>Spiel und Wirklichkeit haben beide das Haus der Weisheit. Wie das Gebäude aussah, weiß aber niemand genau. Im Spiel ist sein Aussehen eine künstlerische Rekonstruktion.</p>
     </div>
   </section>
 
@@ -347,7 +340,7 @@
     <h2>Quellen</h2>
     <ul class="src">
       <li>Eigene Referenzbilder aus dem Spiel (PS5) und echte Referenzbilder</li>
-      <li>Karten und Illustration: eigene schematische Zeichnungen nach den unten genannten Quellen</li>
+      <li>Rekonstruktionszeichnung von Bagdad (gl5tt6vhnoue1.jpeg) – Urheber/Quelle noch ergänzen</li>
       <li>Wikipedia: Round City of Baghdad – <a href="https://en.wikipedia.org/wiki/Round_City_of_Baghdad" target="_blank" rel="noopener">en.wikipedia.org/wiki/Round_City_of_Baghdad</a></li>
       <li>Wikipedia: History of Baghdad – <a href="https://en.wikipedia.org/wiki/History_of_Baghdad" target="_blank" rel="noopener">en.wikipedia.org/wiki/History_of_Baghdad</a></li>
       <li>Wikipedia: Nahr Isa – <a href="https://en.wikipedia.org/wiki/Nahr_Isa" target="_blank" rel="noopener">en.wikipedia.org/wiki/Nahr_Isa</a></li>
