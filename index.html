@@ -123,7 +123,9 @@
   @media(max-width:900px){.ai{width:100%;max-width:none;border-left:0;border-top:1px solid var(--line)}.row{flex-direction:column}}
   #toast{position:fixed;z-index:21;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 18px;border-radius:8px;max-width:90vw;font:14px system-ui,sans-serif}
   #toast.err{border-color:var(--bad)} #toast.ok{border-color:var(--ok)}
-  @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:240px 1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+  @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:240px 1fr}aside{border-right:0;border-bottom:1px solid var(--line)}
+    .bar{flex-wrap:wrap;gap:6px 8px;padding:8px 12px}.bar .sp{display:none}#st{flex-basis:100%;order:3;font-size:12px}.bar button{padding:6px 10px;font-size:13px}}
+  .head.ad-ihead{flex-wrap:wrap}.head.ad-ihead .name{flex-basis:100%}
 
   /* ---- Admin: Tabs (5 Stück auf 300px) ---- */
   .tabs button{padding:11px 2px;font-size:12px;letter-spacing:-.1px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -836,7 +838,7 @@ async function upload(list){
     if (mode === 'gh' && file.size > 50 * 1024 * 1024){ toast(file.name + ' ist größer als 50 MB.', 'err'); continue; }
     progress(tag, null);
     try {
-      const path = (VIDEO.test(file.name) ? 'videos/' : '') + file.name.replace(/\s+/g, '-');
+      const path = (VIDEO.test(file.name) ? 'videos/' : IMG.test(file.name) ? 'bilder/' : '') + file.name.replace(/\s+/g, '-');
       const old = tree.find(x => x.path === path);
       await writeFile(path, file, old && old.sha, f => progress(tag, f));
       toast(file.name + ': ' + savedMsg(), 'ok');
@@ -928,7 +930,7 @@ async function showImage(f){
   syncTab('images'); cur = f; renderSide();
   const list = imgList(), i = list.findIndex(x => x.path === f.path), my = ++imgSeq, svg = /\.svg$/i.test(f.path);
   $('#main').innerHTML =
-    '<div class="head"><span class="name"></span><span class="ad-meta" id="adMeta"></span>' +
+    '<div class="head ad-ihead"><span class="name"></span><span class="ad-meta" id="adMeta"></span>' +
     '<span class="ad-nav"><button class="ghost" id="adPrev" title="Vorheriges">◀</button><button class="ghost" id="adNext" title="Nächstes">▶</button></span>' +
     '<button class="ghost" id="adGalBtn">Galerie</button><button class="ghost" id="adCopy">Pfad kopieren</button><button class="ghost" id="adUse">Auf Seite verwenden</button>' +
     '<button class="ghost" id="adRep">Ersetzen</button><input type="file" id="adRepIn" accept="image/*" hidden>' + (svg ? '<button class="ghost" id="adTxt">Als Text bearbeiten</button>' : '') +
