@@ -996,7 +996,6 @@ async function showImage(f){
   const acts = $('#adActs'), more = $('#adMore');
   more.onclick = e => { e.stopPropagation(); const o = acts.classList.toggle('open'); more.setAttribute('aria-expanded', o); };
   acts.onclick = e => { if (e.target.closest('button')) acts.classList.remove('open'); };
-  $('#main').addEventListener('click', e => { if (!e.target.closest('#adActs,#adMore')) acts.classList.remove('open'); });
   $('#adPrev').disabled = i < 1; $('#adNext').disabled = i < 0 || i >= list.length - 1;
   $('#adPrev').onclick = () => showImage(list[i - 1]); $('#adNext').onclick = () => showImage(list[i + 1]);
   $('#adGalBtn').onclick = () => { cur = null; renderSide(); showGallery(); };
@@ -1075,6 +1074,10 @@ document.querySelectorAll('#home figure img').forEach(img => img.addEventListene
 }));
 $('#lb').onclick = () => $('#lb').hidden = true;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lb').hidden = true; });
+// Aktionen-Menü der Bildansicht: Klick außerhalb oder Escape schließt es (ein globaler Listener statt einer pro Bild)
+function closeAdActs() { const a = document.getElementById('adActs'), m = document.getElementById('adMore'); if (a) a.classList.remove('open'); if (m) m.setAttribute('aria-expanded', 'false'); }
+document.addEventListener('click', e => { if (!e.target.closest('#adActs,#adMore')) closeAdActs(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdActs(); });
 /* Hinweis, wenn ein Video nicht geladen werden kann (z. B. Ordner videos/ fehlt) */
 document.querySelectorAll('#home video').forEach(v => {
   const src = v.querySelector('source');
