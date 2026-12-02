@@ -11,5 +11,5 @@ Analyse grober aufbau:in echt mehr grün
                       fluss im spiel größer (brücken fehlen)
                       die ganze stadt ist im spiel viel mehr wüste
 
-Analyse detail:die innere stadt mauer hat einen wasser graben im spiel
-                -
+Analyse detail:-die innere stadt mauer hat einen wasser graben im spiel
+               -beide haben das hauß der  
